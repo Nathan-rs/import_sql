@@ -60,7 +60,7 @@ docker exec go_dev go build -o main
 
 ### 5. Finalizar programa parando o container
 
-Esse comando encerra o container e finaliza os executais.
+Esse comando encerra o container e finaliza os executaveis.
 
 ```bash
 docker compose down

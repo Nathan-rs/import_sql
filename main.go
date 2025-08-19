@@ -126,37 +126,57 @@ func selecionarArquivoSQL(diretorioInicial string) (string, error) {
 	}
 }
 
-func removerSQL(container string) error {
-	if container == "" {
-		return fmt.Errorf("nome do container está vazio")
-	}
-
-	var nomeArquivo string
-	err := survey.AskOne(&survey.Input{
-		Message: "Digite o nome do arquivo SQL a remover do container (/tmp):",
-		Help:    "Exemplo: meu_arquivo.sql",
-	}, &nomeArquivo)
+func removerSQL(containerName string) error {
+	arquivos, err := listarSQLContainer(containerName)
 	if err != nil {
 		return err
 	}
 
-	if nomeArquivo == "" {
-		return fmt.Errorf("nenhum nome de arquivo informado")
+	var escolhido string
+	err = survey.AskOne(&survey.Select{
+		Message: "Selecione o arquivo .sql a remover do container:",
+		Options: arquivos,
+	}, &escolhido)
+	if err != nil {
+		return err
 	}
 
-	// Comando Docker para remover o arquivo dentro do container
-	cmd := exec.Command("docker", "exec", container, "rm", "-f", fmt.Sprintf("/tmp/%s", nomeArquivo))
+	caminho := fmt.Sprintf("/tmp/%s", escolhido)
+	cmd := exec.Command("docker", "exec", containerName, "rm", "-f", caminho)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 
-	fmt.Printf("🧹 Removendo /tmp/%s do container %s...\n", nomeArquivo, container)
+	fmt.Printf("🧹 Removendo %s do container %s...\n", caminho, containerName)
 
 	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("erro ao remover o arquivo: %v", err)
+		return fmt.Errorf("erro ao remover arquivo: %v", err)
 	}
 
 	fmt.Println("✅ Arquivo removido com sucesso.")
 	return nil
+}
+
+func listarSQLContainer(containerName string) ([]string, error) {
+	cmd := exec.Command("docker", "exec", containerName, "sh", "-c", "ls /tmp/*.sql 2>/dev/null")
+	output, err := cmd.Output()
+	if err != nil {
+		return nil, fmt.Errorf("erro ao listar arquivos: %v", err)
+	}
+
+	linhas := strings.Split(strings.TrimSpace(string(output)), "\n")
+	var arquivos []string
+	for _, linha := range linhas {
+		arquivo := filepath.Base(linha) // só o nome do arquivo, sem o path
+		if strings.HasSuffix(arquivo, ".sql") {
+			arquivos = append(arquivos, arquivo)
+		}
+	}
+
+	if len(arquivos) == 0 {
+		return nil, fmt.Errorf("nenhum arquivo .sql encontrado em /tmp/")
+	}
+
+	return arquivos, nil
 }
 
 func selecionarContainer() (string, error) {

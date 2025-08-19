@@ -42,13 +42,16 @@ func importSQL(containerName string) error {
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 
+	fmt.Println()
 	fmt.Println("📥 Copiando o arquivo para o container...")
 
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("Erro ao copiar arquivo para o container: %v", err)
 	}
 
+	fmt.Println()
 	fmt.Println("✅ Arquivo copiado com sucesso!")
+	fmt.Println()
 
 	return nil
 }
@@ -140,6 +143,7 @@ func removerSQL(containerName string) error {
 	if err != nil {
 		return err
 	}
+	fmt.Println()
 
 	caminho := fmt.Sprintf("/tmp/%s", escolhido)
 	cmd := exec.Command("docker", "exec", containerName, "rm", "-f", caminho)
@@ -153,6 +157,7 @@ func removerSQL(containerName string) error {
 	}
 
 	fmt.Println("✅ Arquivo removido com sucesso.")
+	fmt.Println()
 	return nil
 }
 
@@ -227,6 +232,8 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
+
+		fmt.Println()
 
 		switch choice {
 		case "📥 Importar SQL para o container":

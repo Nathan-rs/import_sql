@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"os/exec"
@@ -39,7 +40,8 @@ func importSQL(containerName string) error {
 	}
 
 	cmd := exec.Command("docker", "cp", path, fmt.Sprintf("%s:/tmp/", containerName))
-	cmd.Stdout = os.Stdout
+	// cmd.Stdout = os.Stdout
+	cmd.Stdout = io.Discard // suprimir a mensagem que o container mostra, ex: Successfully copied 124MB to db:/tmp/
 	cmd.Stderr = os.Stderr
 
 	fmt.Println()
@@ -184,6 +186,45 @@ func listarSQLContainer(containerName string) ([]string, error) {
 	return arquivos, nil
 }
 
+func executarSQL(containerName, user, password, database string) error {
+	// Lista os arquivos .sql no container
+	arquivos, err := listarSQLContainer(containerName)
+	if err != nil {
+		return fmt.Errorf("erro ao listar arquivos: %v", err)
+	}
+
+	fmt.Println()
+
+	var escolhido string
+	err = survey.AskOne(&survey.Select{
+		Message: "🗂️ Selecione o arquivo .sql para executar:",
+		Options: arquivos,
+	}, &escolhido)
+	if err != nil {
+		return err
+	}
+
+	fmt.Println()
+	fmt.Printf("🐘 Executando /tmp/%s no container %s...\n\n", escolhido, containerName)
+
+	// Monta o comando docker exec
+	comando := fmt.Sprintf(`mysql -u%s -p%s %s -e "source /tmp/%s"`, user, password, database, escolhido)
+	cmd := exec.Command("docker", "exec", "-i", containerName, "sh", "-c", comando)
+
+	// Mostrar saída no terminal
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+
+	// Executa
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("❌ Erro ao executar SQL: %v", err)
+	}
+
+	fmt.Println()
+	fmt.Println("✅ Execução concluída.")
+	return nil
+}
+
 func selecionarContainer() (string, error) {
 	cmd := exec.Command("docker", "ps", "--format", "{{.Names}} ({{.Image}})")
 	output, err := cmd.Output()
@@ -213,6 +254,36 @@ func selecionarContainer() (string, error) {
 	nome := strings.Split(escolha, " ")[0]
 
 	return nome, nil
+}
+
+func obterCredenciaisBanco() (usuario, senha, banco string, err error) {
+	// Pergunta o usuário
+	err = survey.AskOne(&survey.Input{
+		Message: "👤 Usuário do banco:",
+		Default: "root",
+	}, &usuario)
+	if err != nil {
+		return
+	}
+
+	// Pergunta a senha (modo secreto)
+	err = survey.AskOne(&survey.Password{
+		Message: "🔑 Senha do banco:",
+	}, &senha)
+	if err != nil {
+		return
+	}
+
+	// Pergunta o banco de dados
+	err = survey.AskOne(&survey.Input{
+		Message: "🗄️ Nome do banco de dados:",
+		Default: "meubanco",
+	}, &banco)
+	if err != nil {
+		return
+	}
+
+	return
 }
 
 func main() {
@@ -247,6 +318,18 @@ func main() {
 			if err != nil {
 				log.Println("Erro ao importar SQL:", err)
 				continue
+			}
+
+		case "🐘 Executar SQL dentro do container":
+			usuario, senha, banco, err := obterCredenciaisBanco()
+			if err != nil {
+				log.Println("Erro ao obter credenciais:", err)
+				return
+			}
+
+			err = executarSQL(cacheContainer, usuario, senha, banco)
+			if err != nil {
+				log.Println("Erro ao executar SQL:", err)
 			}
 
 		case "🧹 Remover SQL do container":

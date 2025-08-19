@@ -32,7 +32,7 @@ Importe, execute e remova scripts SQL usando uma interface interativa no termina
 Este método cria um container com Go 1.25 já configurado para rodar o programa.
 
 ```bash
-docker-compose up --build
+docker-compose up -d --build
 ```
 ### 2. Baixe as dependências do projeto
 

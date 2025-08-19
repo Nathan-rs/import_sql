@@ -1,0 +1,8 @@
+No app `impor_sql` o usuario deve selecionar o continer do banco de dados 
+que tenha suporte para poder fazer o upload do `.sql` 
+e executar dentro do container de maneira que possa ve os log 
+para poder saber se está adicionado 
+
+PASSOS
+1 - Comando para listar os containers do docker:
+    - docker ps --format "{{.Names}} ({{.Image}})"

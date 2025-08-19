@@ -18,23 +18,50 @@ Importe, execute e remova scripts SQL usando uma interface interativa no termina
 
 ## 🛠 Pré-requisitos
 
-- Docker instalado e containers MySQL(MariaDB) rodando
-- Go instalado para compilar o programa
+- Docker instalado e containers MySQL (MariaDB) rodando
+- Go instalado para compilar o programa (opcional, se usar Docker)
 - Acesso ao comando `docker` com permissões adequadas
-- Dependência Go: `github.com/AlecAivazis/survey/v2`
+- Dependência Go: `github.com/AlecAivazis/survey/v2` (se rodar localmente)
 
 ---
 
 ## ⚡ Como usar
 
-### 1. Executar o programa
+### 1. Rodando com Docker Compose (recomendado)
+
+Este método cria um container com Go 1.25 já configurado para rodar o programa.
 
 ```bash
-go run main.go
+docker-compose up --build
+```
+### 2. Baixe as dependências do projeto
+
+Esse comando baixa as dependências do projeto definidas em go.mod.
+
+```bash
+docker exec go_dev go mod download
 ```
 
-### 2. Compile o programa
+### 3. Rode o programa
+
+Esse comando executa o script main.go.
 
 ```bash
-go build -o main
+docker exec go_dev go run go.main
+```
+
+### 4. Buildar o programa
+
+Esse comando builda o programa e gera o arquivo estatico da aplicação.
+
+```bash
+docker exec go_dev go build -o main
+```
+
+### 5. Finalizar programa parando o container
+
+Esse comando encerra o container e finaliza os executais.
+
+```bash
+docker compose down
 ```

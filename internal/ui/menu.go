@@ -11,6 +11,8 @@ import (
 )
 
 func RunMenu() error {
+
+	fmt.Println()
 	for {
 		var choice string
 		survey.AskOne(&survey.Select{

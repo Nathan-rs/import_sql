@@ -29,6 +29,7 @@ func ImportSQL(containerName, filePath string) error {
 	}
 	fmt.Println()
 	fmt.Println("✅ Arquivo copiado com sucesso!")
+	fmt.Println()
 	return nil
 }
 
@@ -62,6 +63,8 @@ func RemoveSQL(containerName string) error {
 
 	fmt.Println()
 	fmt.Println("✅ Arquivo removido com sucesso.")
+	fmt.Println()
+
 	return nil
 }
 
@@ -69,6 +72,9 @@ func ListSQLFiles(containerName string) ([]string, error) {
 
 	cmd := exec.Command("docker", "exec", containerName, "sh", "-c", "ls /tmp/*.sql 2>/dev/null")
 	output, err := cmd.Output()
+
+	fmt.Println()
+
 	if err != nil {
 		return nil, fmt.Errorf("erro ao listar arquivos: %v", err)
 	}
@@ -82,6 +88,8 @@ func ListSQLFiles(containerName string) ([]string, error) {
 			files = append(files, name)
 		}
 	}
+
+	fmt.Println()
 
 	if len(files) == 0 {
 		return nil, fmt.Errorf("nenhum arquivo .sql encontrado em /tmp/")
@@ -97,6 +105,7 @@ func ExecuteSQL(containerName, user, password, database string) error {
 		return err
 	}
 
+	fmt.Println()
 	var selected string
 	err = survey.AskOne(&survey.Select{
 		Message: "🗂️ Selecione o arquivo .sql para executar:",
@@ -123,5 +132,6 @@ func ExecuteSQL(containerName, user, password, database string) error {
 
 	fmt.Println()
 	fmt.Println("✅ Execução concluída.")
+	fmt.Println()
 	return nil
 }

@@ -11,6 +11,7 @@ import (
 
 func SelectFileSQL(dir string) (string, error) {
 
+	fmt.Println()
 	atual, err := filepath.Abs(dir)
 	if err != nil {
 		return "", err

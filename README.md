@@ -27,41 +27,18 @@ Importe, execute e remova scripts SQL usando uma interface interativa no termina
 
 ## ⚡ Como usar
 
-### 1. Rodando com Docker Compose (recomendado)
-
-Este método cria um container com Go 1.25 já configurado para rodar o programa.
-
-```bash
-docker-compose up -d --build
-```
-### 2. Baixe as dependências do projeto
+### 1. Baixe as dependências do projeto
 
 Esse comando baixa as dependências do projeto definidas em go.mod.
 
 ```bash
-docker exec go_dev go mod download
+go mod download
 ```
 
-### 3. Rode o programa
+### 2. Rode o programa
 
 Esse comando executa o script main.go.
 
 ```bash
-docker exec go_dev go run go.main
-```
-
-### 4. Buildar o programa
-
-Esse comando builda o programa e gera o arquivo estatico da aplicação.
-
-```bash
-docker exec go_dev go build -o main
-```
-
-### 5. Finalizar programa parando o container
-
-Esse comando encerra o container e finaliza os executaveis.
-
-```bash
-docker compose down
+go run ./cmd
 ```

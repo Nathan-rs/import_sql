@@ -10,25 +10,42 @@ import (
 	"github.com/Nathan-rs/import_sql/internal/prompt"
 )
 
-func RunMenu() error {
+const (
+	menuImportSQL  = "import_sql"
+	menuExecuteSQL = "execute_sql"
+	menuRemoveSQL  = "remove_sql"
+	menuExit       = "exit"
+)
 
+var menuOptions = map[string]string{
+	"📥 Importar SQL para o container":    menuImportSQL,
+	"🐘 Executar SQL dentro do container": menuExecuteSQL,
+	"🧹 Remover SQL do container":         menuRemoveSQL,
+	"🚪 Sair":                             menuExit,
+}
+
+func RunMenu() error {
 	fmt.Println()
 	for {
-		var choice string
+		var choiceLabel string
+
+		// Extrai as labels do mapa
+		var options []string
+		for label := range menuOptions {
+			options = append(options, label)
+		}
+
 		survey.AskOne(&survey.Select{
 			Message: "O que você deseja fazer?",
-			Options: []string{
-				"📥 Importar SQL para o container",
-				"🐘 Executar SQL dentro do container",
-				"🧹 Remover SQL do container",
-				"🚪 Sair",
-			},
-		}, &choice)
+			Options: options,
+		}, &choiceLabel)
 
 		fmt.Println()
 
+		choice := menuOptions[choiceLabel]
+
 		switch choice {
-		case "📥 Importar SQL para o container":
+		case menuImportSQL:
 			containerName, err := container.GetOrSelectContainer()
 			if err != nil {
 				log.Println("Erro ao selecionar container:", err)
@@ -46,7 +63,7 @@ func RunMenu() error {
 				log.Println("Erro ao importar SQL:", err)
 			}
 
-		case "🐘 Executar SQL dentro do container":
+		case menuExecuteSQL:
 			containerName, err := container.GetOrSelectContainer()
 			if err != nil {
 				log.Println("Erro ao selecionar container:", err)
@@ -64,7 +81,7 @@ func RunMenu() error {
 				log.Println("Erro ao executar SQL:", err)
 			}
 
-		case "🧹 Remover SQL do container":
+		case menuRemoveSQL:
 			containerName, err := container.GetOrSelectContainer()
 			if err != nil {
 				log.Println("Erro ao selecionar container:", err)
@@ -76,10 +93,13 @@ func RunMenu() error {
 				log.Println("Erro ao remover arquivo:", err)
 			}
 
-		case "🚪 Sair":
+		case menuExit:
 			fmt.Println("Até a próxima!")
 			log.Println("👋 Saindo...")
 			return nil
+
+		default:
+			log.Println("Opção inválida.")
 		}
 	}
 }

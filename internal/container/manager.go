@@ -46,3 +46,7 @@ func selectContainer() (string, error) {
 
 	return strings.Split(escolha, " ")[0], nil
 }
+
+func ResetContainerCache() {
+	cacheContainer = ""
+}

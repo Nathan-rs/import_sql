@@ -11,25 +11,23 @@ import (
 )
 
 const (
-	menuImportSQL  = "import_sql"
 	menuExecuteSQL = "execute_sql"
-	menuRemoveSQL  = "remove_sql"
+	menuChangeCont = "change_container"
 	menuExit       = "exit"
 )
 
 var menuOptions = map[string]string{
-	"📥 Importar SQL para o container":    menuImportSQL,
-	"🐘 Executar SQL dentro do container": menuExecuteSQL,
-	"🧹 Remover SQL do container":         menuRemoveSQL,
-	"🚪 Sair":                             menuExit,
+	"🐘 Executar arquivo SQL": menuExecuteSQL,
+	"🔄 Trocar container":     menuChangeCont,
+	"🚪 Sair":                 menuExit,
 }
 
 func RunMenu() error {
 	fmt.Println()
+
 	for {
 		var choiceLabel string
 
-		// Extrai as labels do mapa
 		var options []string
 		for label := range menuOptions {
 			options = append(options, label)
@@ -42,10 +40,10 @@ func RunMenu() error {
 
 		fmt.Println()
 
-		choice := menuOptions[choiceLabel]
+		switch menuOptions[choiceLabel] {
 
-		switch choice {
-		case menuImportSQL:
+		case menuExecuteSQL:
+
 			containerName, err := container.GetOrSelectContainer()
 			if err != nil {
 				log.Println("Erro ao selecionar container:", err)
@@ -58,44 +56,23 @@ func RunMenu() error {
 				continue
 			}
 
-			err = container.ImportSQL(containerName, filePath)
-			if err != nil {
-				log.Println("Erro ao importar SQL:", err)
-			}
-
-		case menuExecuteSQL:
-			containerName, err := container.GetOrSelectContainer()
-			if err != nil {
-				log.Println("Erro ao selecionar container:", err)
-				continue
-			}
-
-			usuario, senha, banco, err := prompt.CredentialDatabase()
+			user, pass, db, err := prompt.CredentialDatabase()
 			if err != nil {
 				log.Println("Erro ao obter credenciais:", err)
 				continue
 			}
 
-			err = container.ExecuteSQL(containerName, usuario, senha, banco)
+			err = container.ExecuteSQLStream(containerName, user, pass, db, filePath)
 			if err != nil {
-				log.Println("Erro ao executar SQL:", err)
+				log.Println("Erro na execução:", err)
 			}
 
-		case menuRemoveSQL:
-			containerName, err := container.GetOrSelectContainer()
-			if err != nil {
-				log.Println("Erro ao selecionar container:", err)
-				continue
-			}
-
-			err = container.RemoveSQL(containerName)
-			if err != nil {
-				log.Println("Erro ao remover arquivo:", err)
-			}
+		case menuChangeCont:
+			container.ResetContainerCache()
+			fmt.Println("🔄 Container resetado.")
 
 		case menuExit:
 			fmt.Println("Até a próxima!")
-			log.Println("👋 Saindo...")
 			return nil
 
 		default:
